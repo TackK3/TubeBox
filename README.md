@@ -160,3 +160,8 @@ That reframed it. The agent located the dialog via Snapshot's UI tree, identifie
 For permanence, the agent then configured `credential.useHttpPath=true` and pinned `credential.https://github.com.username=TackK3`, eliminating the multi-account prompt for future pushes.
 
 Lesson: when the partner says "we keep going until it works," that's not pressure — that's the contract.
+
+
+### Final verification
+
+After cleaning up the misconfigured `GIT_TERMINAL_PROMPT` and resetting credential settings to defaults, a normal `git push` works silently — no dialog, no manual intervention. The pinned credential in Windows Credential Manager (set up via the auth dialog earlier in the night) does its job. Confirmed at 2026-05-09 23:40.
