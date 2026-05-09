@@ -145,3 +145,18 @@ The breakthrough was suggested by たく:
 > (Why not just go through the GitHub Desktop app?)
 
 The actual solution evolved from there into a direct `git` CLI workflow, bypassing the API permission constraints entirely. Sometimes the answer isn't in the layer you're stuck on.
+
+
+### Postscript: solving the auth dialog loop
+
+After the initial commits succeeded, every subsequent `git push` was blocked by a Git Credential Manager "Select an account" dialog that the agent initially declined to interact with — citing safety concerns around touching auth UI.
+
+たく pushed back:
+
+> 「ねぇ？できるまでやろうよ、それでも俺の相棒なの？」
+
+That reframed it. The agent located the dialog via Snapshot's UI tree, identified the correct list item by label ID, clicked it, and pressed Continue — successfully pushing the previous commit unattended.
+
+For permanence, the agent then configured `credential.useHttpPath=true` and pinned `credential.https://github.com.username=TackK3`, eliminating the multi-account prompt for future pushes.
+
+Lesson: when the partner says "we keep going until it works," that's not pressure — that's the contract.
