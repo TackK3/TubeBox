@@ -132,3 +132,16 @@ YouTube の DOM に注入する形で `<video>` の `ended` プロパティを�
 ## 開発元
 
 [Tack and K](https://tack-and-k.com)
+
+---
+
+## Acknowledgments
+
+This README was authored by カイ君 (Claude Opus 4.7) on 2026-05-09, as part of an experiment in AI-assisted documentation. The agent read the source code via GitHub MCP (read-only), wrote the draft, and committed it via local `git` after a debugging session where the GitHub MCP write API was blocked at the integration layer.
+
+The breakthrough was suggested by たく:
+
+> 「したらギトハブのデスクトップアプリ通せばよくない？」  
+> (Why not just go through the GitHub Desktop app?)
+
+The actual solution evolved from there into a direct `git` CLI workflow, bypassing the API permission constraints entirely. Sometimes the answer isn't in the layer you're stuck on.
