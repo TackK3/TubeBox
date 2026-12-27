@@ -17,7 +17,7 @@ export const openChrome = () => (existsSync(CLOUD_CHROME) ? chromium.launch({ ex
 /**
  * 道をぜんぶ通って、見つけた物を並べる。1 つでも見つかれば、終わりの合図を 1 にする。
  * @param {import("playwright-core").Browser} browser
- * @param {{ where: string, context: import("playwright-core").BrowserContextOptions, go: (page: import("playwright-core").Page, look: (name: string) => Promise<void>) => Promise<void>, rules?: Parameters<typeof import("./inspect.mjs").inspect>[0] }[]} trips
+ * @param {{ where: string, context: import("playwright-core").BrowserContextOptions, go: (page: import("playwright-core").Page, look: (name: string) => Promise<void>) => Promise<void>, rules?: Parameters<typeof import("./inspect.mjs").inspect>[0], expected?: RegExp }[]} trips expected は、わざと失敗させる道で、出るはずのエラーの知らせ
  */
 export async function goAround(browser, trips, folder = ".screens") {
   const findings = await new Findings(folder, args.includes("--pictures")).open();
@@ -25,7 +25,7 @@ export async function goAround(browser, trips, folder = ".screens") {
   const left = [...trips];
   const worker = async () => {
     for (let trip = left.shift(); trip; trip = left.shift()) {
-      const { where, context: options, go, rules } = trip;
+      const { where, context: options, go, rules, expected } = trip;
       const context = await browser.newContext({ serviceWorkers: "block", locale: "ja-JP", timezoneId: "Asia/Tokyo", ...options });
       // 外のサイト（地図・動画など）には、つながない
       await context.route((url) => url.protocol !== "file:" && !/^(localhost|.+\.localhost|127\.0\.0\.1)$/.test(url.hostname), (route) => route.abort());
@@ -34,7 +34,7 @@ export async function goAround(browser, trips, folder = ".screens") {
       let at = "はじめ";
       const troubles = new Set();
       page.on("pageerror", (error) => troubles.add(`エラー: ${error.message.split("\n")[0]}`));
-      page.on("console", (message) => { if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) troubles.add(`エラーの知らせ: ${message.text().split("\n")[0].slice(0, 200)}`); });
+      page.on("console", (message) => { if (message.type() === "error" && !message.text().startsWith("Failed to load resource") && !expected?.test(message.text())) troubles.add(`エラーの知らせ: ${message.text().split("\n")[0].slice(0, 200)}`); });
       page.on("response", (response) => { if (response.status() >= 500) troubles.add(`サーバーのエラー ${response.status()}: ${new URL(response.url()).pathname}`); });
       const tell = () => { for (const what of troubles) findings.add(`${where}｜${at}`, what); troubles.clear(); };
       try {

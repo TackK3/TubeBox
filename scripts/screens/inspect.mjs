@@ -128,6 +128,8 @@ export function inspect({ minText = 0, minPress = 0 } = {}) {
     if (brokenLines(el) > 1) found.add(`${nameOf(el)} が、言葉の途中で ${brokenLines(el)} 行に割れる`);
     if (isShortened(el)) continue;
     const ink = inkOf(el);
+    // せまい所に押しこまれて、1〜2 字ずつ縦に並んでいる
+    if (el.children.length === 0 && el.innerText.trim().length >= 6 && getComputedStyle(el).writingMode === "horizontal-tb" && ink.width < letters * 2.5 && ink.height > letters * 4) found.add(`${nameOf(el)} が、1〜2 字ずつ縦に並ぶ`);
     const size = parseFloat(getComputedStyle(el).fontSize);
     for (const [axis, way] of [["x", "横"], ["y", "縦"]]) {
       const cut = cutBy(el, ink, axis);
