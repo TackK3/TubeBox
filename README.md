@@ -73,6 +73,14 @@ npm run electron:dev
 
 Vite 開発サーバーと Electron を `concurrently` で同時起動する。
 
+### 渡す前の検査
+
+```sh
+npm run check
+```
+
+型・ビルドと、対応する窓ぜんぶの画面を、まとめて確かめる。
+
 ### ビルドのみ
 
 ```sh

@@ -1,4 +1,7 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
+
+const TITLEBAR = 36; // .titlebar height in styles.css
+const GAP = 8;
 
 interface Track {
   id: string;
@@ -44,7 +47,7 @@ export const PlaylistFab = ({ playlist, onNavigate: _onNavigate }: { playlist: P
   const newInputRef = useRef<HTMLInputElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
   const isDragging = useRef(false);
-  const fabPos = useRef({ x: 0, y: 0 });
+  const fabPos = useRef<{ x: number; y: number } | null>(null); // null until the user drags it
 
   const toggle = useCallback(() => {
     const next = !isOpen;
@@ -52,25 +55,38 @@ export const PlaylistFab = ({ playlist, onNavigate: _onNavigate }: { playlist: P
     if (next) playlist.load();
   }, [isOpen, playlist]);
 
-  // Position panel near FAB
-  useEffect(() => {
-    if (!isOpen || !fabRef.current || !panelRef.current) return;
-    const fabRect = fabRef.current.getBoundingClientRect();
+  // Keep the FAB inside the window, and open the panel on the side with more room.
+  // Anchoring the panel to the edge next to the FAB lets it grow without leaving the window.
+  const place = useCallback(() => {
+    const fab = fabRef.current;
     const panel = panelRef.current;
-    const panelW = 340;
-    const panelH = panel.offsetHeight || 400;
+    if (!fab || !panel) return;
 
-    let left = fabRect.left - panelW + fabRect.width;
-    let top = fabRect.top - panelH - 8;
+    const size = fab.offsetWidth;
+    if (fabPos.current) {
+      const x = Math.max(GAP, Math.min(fabPos.current.x, window.innerWidth - size - GAP));
+      const y = Math.max(TITLEBAR + GAP, Math.min(fabPos.current.y, window.innerHeight - size - GAP));
+      Object.assign(fab.style, { left: `${x}px`, top: `${y}px`, right: "auto", bottom: "auto" });
+    }
 
-    if (left < 8) left = 8;
-    if (left + panelW > window.innerWidth - 8)
-      left = window.innerWidth - panelW - 8;
-    if (top < 40) top = fabRect.bottom + 8;
+    const { offsetLeft: fabLeft, offsetTop: fabTop } = fab;
+    const left = Math.max(GAP, Math.min(fabLeft + size, window.innerWidth - GAP) - panel.offsetWidth);
+    const above = fabTop - GAP * 2 - TITLEBAR;
+    const below = window.innerHeight - fabTop - size - GAP * 2;
+    const up = above >= below;
+    Object.assign(panel.style, {
+      left: `${left}px`,
+      top: up ? "auto" : `${fabTop + size + GAP}px`,
+      bottom: up ? `${window.innerHeight - fabTop + GAP}px` : "auto",
+      maxHeight: `${Math.min(window.innerHeight * 0.7, Math.max(above, below))}px`,
+    });
+  }, []);
 
-    panel.style.left = `${left}px`;
-    panel.style.top = `${top}px`;
-  }, [isOpen, playlist.playlists]);
+  useLayoutEffect(() => {
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [isOpen, place]);
 
   // Close on outside click
   useEffect(() => {
@@ -111,10 +127,7 @@ export const PlaylistFab = ({ playlist, onNavigate: _onNavigate }: { playlist: P
             x: me.clientX - offsetX,
             y: me.clientY - offsetY,
           };
-          fab.style.left = `${fabPos.current.x}px`;
-          fab.style.top = `${fabPos.current.y}px`;
-          fab.style.right = "auto";
-          fab.style.bottom = "auto";
+          place();
         }
       };
 
@@ -129,7 +142,7 @@ export const PlaylistFab = ({ playlist, onNavigate: _onNavigate }: { playlist: P
       document.addEventListener("pointermove", onMove);
       document.addEventListener("pointerup", onUp);
     },
-    [toggle]
+    [toggle, place]
   );
 
   const handleCreatePlaylist = () => {
@@ -170,6 +183,7 @@ export const PlaylistFab = ({ playlist, onNavigate: _onNavigate }: { playlist: P
       <button
         ref={fabRef}
         className={`fab ${isOpen ? "open" : ""}`}
+        title="Playlists"
         onPointerDown={handlePointerDown}
       >
         <svg

@@ -22,3 +22,6 @@ Thumbs.db
 
 # Tauri gen
 src-tauri/gen/
+
+# Screen check
+.screens/

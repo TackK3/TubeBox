@@ -9,7 +9,9 @@
     "build": "tsc && vite build",
     "electron": "electron .",
     "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:1420 && cross-env TUBEBOX_DEV=1 electron .\"",
-    "dist": "npm run build && electron-builder"
+    "screens": "node scripts/screens/run.mjs",
+    "check": "node scripts/check.mjs",
+    "dist": "npm run check && electron-builder"
   },
   "dependencies": {
     "react": "^19.2.4",
@@ -20,9 +22,11 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
     "concurrently": "^9.0.0",
+    "cross-env": "^10.1.0",
     "electron": "^36.3.1",
     "electron-builder": "^26.0.12",
     "esbuild": "^0.27.7",
+    "playwright-core": "1.63.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.3",
     "wait-on": "^8.0.0"
@@ -39,7 +43,9 @@
       "public/**/*"
     ],
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "public/icon.png"
     },
     "nsis": {
